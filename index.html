@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoS — the operating system for founder-mode</title>
+<meta name="description" content="Local. Yours forever. A background staff of agents that runs your digital exhaust so you can go back to trading, building, or thinking.">
+<style>
+  :root {
+    --bg: #0b0b0c;
+    --surface: #131316;
+    --surface-2: #1a1a1f;
+    --border: #26262d;
+    --text: #ececee;
+    --text-dim: #9b9ba3;
+    --text-mute: #6b6b74;
+    --accent: #e8e8ea;
+    --accent-fg: #0b0b0c;
+    --warn: #f2c14e;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #fafaf7;
+      --surface: #ffffff;
+      --surface-2: #f2f2ee;
+      --border: #e2e2dc;
+      --text: #17171a;
+      --text-dim: #55555c;
+      --text-mute: #86868e;
+      --accent: #17171a;
+      --accent-fg: #fafaf7;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    padding: 32px 0 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+  header .brand { color: var(--text); font-weight: 600; }
+  header .brand::before { content: "// "; color: var(--text-mute); }
+
+  section { padding: 72px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+
+  h1 {
+    font-size: 44px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px;
+    font-weight: 600;
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 24px;
+    font-weight: 600;
+  }
+  h3 {
+    font-size: 17px;
+    margin: 0 0 6px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .sub {
+    color: var(--text-dim);
+    font-size: 20px;
+    line-height: 1.5;
+    margin: 0 0 32px;
+  }
+
+  p { margin: 0 0 16px; color: var(--text-dim); }
+  p.lede { color: var(--text); }
+
+  a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--text-mute); }
+  a:hover { text-decoration-color: var(--text); }
+
+  .cta {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--accent-fg);
+    padding: 16px 28px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 17px;
+    margin-top: 8px;
+    transition: opacity 0.15s;
+  }
+  .cta:hover { opacity: 0.88; text-decoration: none; }
+  .cta-note {
+    display: block;
+    margin-top: 12px;
+    color: var(--text-mute);
+    font-size: 14px;
+  }
+
+  .offer-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 28px 0 32px;
+    font-size: 16px;
+    color: var(--text-dim);
+  }
+  .offer-box strong { color: var(--text); }
+
+  ul.plain {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  ul.plain li {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  ul.plain li:last-child { border-bottom: none; }
+  ul.plain .label {
+    color: var(--text-mute);
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+  ul.plain .desc { color: var(--text-dim); font-size: 16px; }
+  ul.plain .desc strong { color: var(--text); font-weight: 600; }
+
+  .steps { counter-reset: step; }
+  .step {
+    display: flex;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    color: var(--text-mute);
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    min-width: 24px;
+  }
+  .step-body h3 { margin-bottom: 4px; }
+  .step-body p { margin: 0; font-size: 15px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: var(--surface-2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .price {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+  }
+  .price .amount {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .price .amount span { font-size: 18px; color: var(--text-dim); font-weight: 400; }
+  .price .seats {
+    color: var(--warn);
+    font-size: 14px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    margin-bottom: 20px;
+    letter-spacing: 0.03em;
+  }
+  .price ul { padding-left: 20px; margin: 0 0 24px; color: var(--text-dim); }
+  .price li { margin-bottom: 8px; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  .two-col h3 { color: var(--text); margin-bottom: 12px; }
+  .two-col ul { padding-left: 20px; margin: 0; color: var(--text-dim); }
+  .two-col li { margin-bottom: 10px; }
+  @media (max-width: 640px) {
+    .two-col { grid-template-columns: 1fr; gap: 32px; }
+    h1 { font-size: 34px; }
+    .sub { font-size: 18px; }
+    section { padding: 56px 0; }
+  }
+
+  .faq details {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+  }
+  .faq details:last-child { border-bottom: none; }
+  .faq summary {
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 500;
+    font-size: 17px;
+    list-style: none;
+    padding-right: 24px;
+    position: relative;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "+";
+    position: absolute;
+    right: 0;
+    top: 0;
+    color: var(--text-mute);
+    font-size: 20px;
+    line-height: 1;
+  }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p {
+    margin-top: 12px;
+    color: var(--text-dim);
+    font-size: 16px;
+  }
+
+  footer {
+    padding: 40px 0 60px;
+    text-align: center;
+    color: var(--text-mute);
+    font-size: 14px;
+  }
+  footer a { color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="brand">cos-agent-os</span>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h1>An operating system for founder-mode. Local. Yours forever.</h1>
+    <p class="sub">A background staff of agents that runs your digital exhaust — inbox, calendar, projects, research, silent-failure detection — so you can go back to trading, building, or thinking. It runs on your machine. Nothing gets rented back to you.</p>
+    <div class="offer-box">
+      <strong>$5,000 install + $500/mo.</strong> First 5 founding-member seats. 30-day guarantee — refund and you keep the stack. Invite-only.
+    </div>
+    <a class="cta" href="https://x.com/Aisha_7alane">DM me "CoS" on X →</a>
+    <span class="cta-note">Founding members are onboarded by me, personally.</span>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What CoS actually is</h2>
+    <p class="lede">I run 20+ projects in parallel — Quantum Capital, HoldCo, Elikya, Tuma, Guinea industrialization, a DePIN, iBee, more. I built CoS because I refused to keep being the operating system for my own life. It runs my digital background so I can trade markets and build a quant fund.</p>
+    <p>It is not a SaaS. There is no dashboard I own. There is no dashboard I can shut off. You clone a repository, run one script, and the agents wake up on your machine. Your Obsidian vault, your git history, your local disk. That's it. Bring your own Claude Code CLI and Anthropic subscription — CoS never proxies your AI or sees your tokens.</p>
+    <p>The system compounds. Every podcast it digests, every email it triages, every project note it routes strengthens a concept graph on disk. Month three does more with less prompting than week one. Rented tools cannot do this — because the moment you cancel, the memory is theirs.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What gets installed</h2>
+    <ul class="plain">
+      <li>
+        <span class="label">01 · morning brief</span>
+        <span class="desc"><strong>A daily intelligence brief lands before you wake up.</strong> Priorities, email triage, project status, what shipped, what stalled. Written overnight by an agent that has read your vault.</span>
+      </li>
+      <li>
+        <span class="label">02 · watchdog board</span>
+        <span class="desc"><strong>Silent-fail detection across every agent and pipeline.</strong> I caught a 39-day-old broken trading pipeline this way. Nothing shouts louder than an agent that has quietly stopped working.</span>
+      </li>
+      <li>
+        <span class="label">03 · gbrain podcast digest</span>
+        <span class="desc"><strong>A concept graph that compounds every day.</strong> The digest strengthens or creates concepts, then routes leverage lines directly into the right project inbox. Your reading turns into moves.</span>
+      </li>
+      <li>
+        <span class="label">04 · email triage</span>
+        <span class="desc"><strong>Inbox pre-processed before you open it.</strong> Sorted, summarized, drafted where obvious. You approve. You never live inside Gmail again.</span>
+      </li>
+      <li>
+        <span class="label">05 · learned iMessage router</span>
+        <span class="desc"><strong>Interactive iMessage classifier that learns from your answers.</strong> Every time you correct it, it gets sharper. Within weeks it knows the difference between "this needs me" and "this can wait."</span>
+      </li>
+    </ul>
+    <p style="margin-top: 24px; font-size: 15px; color: var(--text-mute);">Plus 10–15 scheduled agents running via local cron. All configurable. All yours.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How you install it</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <h3>Clone the repo</h3>
+          <p><code>git clone github.com/aishamh/cos-agent-os</code> into a folder you own.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <h3>Run the installer</h3>
+          <p><code>./install.sh</code> — wires up cron, keys, connectors, your vault path. Takes about 20 minutes on a call with me.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <h3>Wake up to the first brief</h3>
+          <p>The next morning, the brief is on your machine. From then on, the system runs itself.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Why local matters</h2>
+    <p>You already sell leverage for a living. You know the moment a system depends on someone else's dashboard, someone else's pricing page, someone else's roadmap — you don't own the leverage. You're renting it. And every renewal is a chance for them to take it back.</p>
+    <p>CoS installs onto your hardware. Your data stays on your disk. Your concept graph, your project logs, your email history, your learned routing — all on your machine. If I disappear tomorrow, your system keeps running. That's the deal. Anything less than that is a subscription trap in a nicer suit.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Founding-member pricing</h2>
+    <div class="price">
+      <p class="amount">$5,000 <span>install</span></p>
+      <p class="amount">$500 <span>/ month</span></p>
+      <p class="seats">5 seats · founding tier · invite-only</p>
+      <ul>
+        <li>Personal onboarding call with me. I install it with you.</li>
+        <li>Direct line for support and requests. Not a ticketing queue.</li>
+        <li>Lifetime lock on founding rate — never goes up.</li>
+        <li>Free lifetime upgrade to the hosted web tier when it ships.</li>
+        <li>30-day guarantee. If it doesn't compound, I refund you and you keep the stack.</li>
+      </ul>
+      <a class="cta" href="https://x.com/Aisha_7alane">DM me "CoS" on X →</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Who this is for</h2>
+    <div class="two-col">
+      <div>
+        <h3>Yes — if you are</h3>
+        <ul>
+          <li>An agency owner at $1–3M ARR still touching every deliverable</li>
+          <li>Ready to stop trading time for revenue and start compounding your own alpha</li>
+          <li>Comfortable in a terminal, or willing to sit through one onboarding call</li>
+          <li>Convinced that data ownership is not optional anymore</li>
+        </ul>
+      </div>
+      <div>
+        <h3>No — if you</h3>
+        <ul>
+          <li>Want a hosted dashboard with a login page</li>
+          <li>Are looking for a Zapier replacement</li>
+          <li>Won't sit with your agents long enough for them to learn you</li>
+          <li>Don't already know why "local" is a feature, not a downgrade</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details>
+      <summary>Do I bring my own Claude subscription?</summary>
+      <p>Yes. CoS runs on your Claude Code CLI and your Anthropic subscription. I never see your tokens and I never proxy your AI. Your prompts and your outputs never leave your machine except to hit Anthropic directly, exactly as they would if you used Claude yourself.</p>
+    </details>
+    <details>
+      <summary>Windows?</summary>
+      <p>WSL2 for now. Native Windows is on the roadmap but not shipping in the founding cohort. Everything works on macOS and Linux out of the box.</p>
+    </details>
+    <details>
+      <summary>What about mobile?</summary>
+      <p>A hosted web tier is coming — but founding members get lifetime free access to it. Buy the local version now, use it forever, get the mobile layer thrown in when it ships. That's the deal for the first five.</p>
+    </details>
+    <details>
+      <summary>Where does my data live?</summary>
+      <p>On your machine. Your Obsidian vault, your git repo, your local disk. Nothing is uploaded to me. Nothing is uploaded to a CoS server, because there is no CoS server.</p>
+    </details>
+    <details>
+      <summary>What if it doesn't work for me?</summary>
+      <p>30-day refund, no questions. You keep the stack — I'm not going to make you delete a repo you cloned. If it wasn't for you, it wasn't for you.</p>
+    </details>
+    <details>
+      <summary>How much of my time does onboarding take?</summary>
+      <p>About 90 minutes on a call with me. After that, the system runs on cron and you check the morning brief with your coffee. Most founding members touch it 10 minutes a day.</p>
+    </details>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Five seats. Then it closes.</h2>
+    <p>If this is the system you've been trying to hire someone to build for you, I already built it. Come use it.</p>
+    <a class="cta" href="https://x.com/Aisha_7alane">DM me "CoS" on X →</a>
+    <span class="cta-note">— Aisha</span>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Built by <a href="https://x.com/Aisha_7alane">Aisha Halane</a> · local-first, always
+  </div>
+</footer>
+
+</body>
+</html>
