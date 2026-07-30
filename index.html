@@ -1,391 +1,478 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CoS — the operating system for founder-mode</title>
-<meta name="description" content="Local. Yours forever. A background staff of agents that runs your digital exhaust so you can go back to trading, building, or thinking.">
+<meta name="description" content="Local agent stack that runs your digital work in the background and compounds a personal knowledge base every day. Five founding-member seats.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e8b563'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #0b0b0c;
-    --surface: #131316;
-    --surface-2: #1a1a1f;
-    --border: #26262d;
-    --text: #ececee;
-    --text-dim: #9b9ba3;
-    --text-mute: #6b6b74;
-    --accent: #e8e8ea;
-    --accent-fg: #0b0b0c;
-    --warn: #f2c14e;
+    --bg:#08080b; --panel:#0f0f13; --panel-2:#141419; --line:#22222b;
+    --ink:#f4f2ee; --muted:#8f8b83; --dim:#5a564e;
+    --gold:#e8b563; --gold-soft:#c99a4a; --iris:#7d6cff; --emerald:#4bd39a; --coral:#ff6b6b;
+    --serif:'Instrument Serif','Cormorant Garamond',Georgia,serif;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    --mono:'JetBrains Mono','Menlo','Monaco','SFMono-Regular',ui-monospace,monospace;
+    --w:min(1120px,92vw);
   }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-feature-settings:"ss01","cv02","cv11";-webkit-font-smoothing:antialiased;
+    text-rendering:geometricPrecision;line-height:1.55}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--gold);color:#000}
 
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #fafaf7;
-      --surface: #ffffff;
-      --surface-2: #f2f2ee;
-      --border: #e2e2dc;
-      --text: #17171a;
-      --text-dim: #55555c;
-      --text-mute: #86868e;
-      --accent: #17171a;
-      --accent-fg: #fafaf7;
-    }
-  }
+  /* subtle grain */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+    background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.5) 1px,transparent 0);
+    background-size:3px 3px;mix-blend-mode:screen}
 
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 17px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+  main,header,footer,section{position:relative;z-index:1}
+  .wrap{width:var(--w);margin-inline:auto}
 
-  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  /* --- nav --- */
+  nav.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px) saturate(140%);
+    background:rgba(8,8,11,.72);border-bottom:1px solid var(--line)}
+  nav.top .wrap{display:flex;align-items:center;justify-content:space-between;
+    padding:16px 0;font-size:14px}
+  nav.top .brand{display:flex;gap:10px;align-items:center;font-weight:600;letter-spacing:.02em}
+  nav.top .brand svg{width:22px;height:22px}
+  nav.top .brand em{font-style:normal;color:var(--muted);font-weight:400;margin-left:6px}
+  nav.top a.apply{padding:8px 14px;border:1px solid var(--gold);color:var(--gold);
+    border-radius:999px;font-weight:500;letter-spacing:.02em;transition:all .25s}
+  nav.top a.apply:hover{background:var(--gold);color:#000}
 
-  header {
-    padding: 32px 0 20px;
-    border-bottom: 1px solid var(--border);
-    font-size: 15px;
-    color: var(--text-dim);
-    letter-spacing: 0.02em;
-  }
-  header .brand { color: var(--text); font-weight: 600; }
-  header .brand::before { content: "// "; color: var(--text-mute); }
+  /* --- hero --- */
+  header.hero{padding:96px 0 120px;overflow:hidden}
+  header.hero .wrap{position:relative}
+  .kicker{color:var(--gold);font-family:var(--mono);font-size:12px;letter-spacing:.24em;
+    text-transform:uppercase;margin-bottom:28px;display:flex;gap:14px;align-items:center}
+  .kicker::before{content:"";width:36px;height:1px;background:var(--gold);opacity:.6}
+  h1.head{font-family:var(--serif);font-weight:400;font-size:clamp(48px,7vw,96px);
+    line-height:1.02;letter-spacing:-.02em;margin:0 0 32px;max-width:16ch}
+  h1.head em{font-style:italic;color:var(--gold)}
+  .lede{font-size:clamp(18px,1.4vw,22px);color:var(--muted);max-width:56ch;line-height:1.55;
+    margin-bottom:44px}
+  .lede strong{color:var(--ink);font-weight:500}
+  .hero-cta{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:999px;
+    font-weight:500;font-size:15px;letter-spacing:.01em;transition:all .3s;cursor:pointer;
+    border:1px solid transparent;text-align:center}
+  .btn.primary{background:var(--gold);color:#000}
+  .btn.primary:hover{background:#f0c37a;transform:translateY(-1px)}
+  .btn.ghost{border-color:var(--line);color:var(--ink);background:transparent}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .btn svg{width:14px;height:14px}
+  .stat-row{display:flex;gap:44px;margin-top:64px;padding-top:32px;border-top:1px solid var(--line);
+    flex-wrap:wrap}
+  .stat b{display:block;font-family:var(--serif);font-size:32px;color:var(--gold);line-height:1;margin-bottom:6px}
+  .stat span{color:var(--muted);font-size:13px;letter-spacing:.03em}
 
-  section { padding: 72px 0; border-bottom: 1px solid var(--border); }
-  section:last-of-type { border-bottom: none; }
+  /* hero graph */
+  .graph-decor{position:absolute;top:0;right:-40px;width:520px;height:520px;opacity:.85;
+    pointer-events:none;filter:blur(0.4px)}
+  @media (max-width:960px){.graph-decor{display:none}}
+  .graph-decor circle.node{fill:var(--panel);stroke:var(--gold);stroke-width:1;
+    animation:pulse 4s ease-in-out infinite}
+  .graph-decor circle.core{fill:var(--gold);stroke:none}
+  .graph-decor line{stroke:var(--gold);stroke-opacity:.35}
+  @keyframes pulse{0%,100%{r:8}50%{r:11}}
+  @keyframes twinkle{0%,60%,100%{opacity:.35}30%{opacity:1}}
+  .graph-decor circle.node:nth-child(2n){animation-delay:1.4s}
+  .graph-decor circle.node:nth-child(3n){animation-delay:2.6s}
 
-  h1 {
-    font-size: 44px;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    margin: 0 0 20px;
-    font-weight: 600;
-  }
-  h2 {
-    font-size: 26px;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    margin: 0 0 24px;
-    font-weight: 600;
-  }
-  h3 {
-    font-size: 17px;
-    margin: 0 0 6px;
-    font-weight: 600;
-    color: var(--text);
-  }
+  /* --- showcase (3 product panels) --- */
+  section.showcase{padding:80px 0;border-top:1px solid var(--line);
+    background:linear-gradient(180deg,var(--bg) 0%,var(--panel) 100%)}
+  .section-title{font-family:var(--serif);font-size:clamp(32px,4vw,52px);
+    font-weight:400;letter-spacing:-.015em;line-height:1.1;margin:0 0 22px}
+  .section-sub{color:var(--muted);font-size:17px;max-width:56ch;margin:0 0 56px}
+  .panel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  @media (max-width:900px){.panel-grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;transition:transform .3s,border-color .3s}
+  .panel:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .panel .bar{display:flex;gap:6px;padding:10px 14px;background:#0a0a0e;
+    border-bottom:1px solid var(--line);align-items:center}
+  .panel .bar span{width:9px;height:9px;border-radius:50%;background:#2a2a34}
+  .panel .bar span:nth-child(1){background:var(--coral)}
+  .panel .bar span:nth-child(2){background:var(--gold)}
+  .panel .bar span:nth-child(3){background:var(--emerald)}
+  .panel .bar em{font-family:var(--mono);font-size:11px;color:var(--dim);font-style:normal;
+    margin-left:auto;letter-spacing:.05em}
+  .panel .body{padding:20px 22px;font-family:var(--mono);font-size:12.5px;line-height:1.65;
+    min-height:280px;color:var(--muted)}
+  .panel .body b{color:var(--ink);font-weight:500}
+  .panel .body .g{color:var(--emerald)}
+  .panel .body .y{color:var(--gold)}
+  .panel .body .m{color:var(--iris)}
+  .panel .body .r{color:var(--coral)}
+  .panel .body h4{color:var(--ink);font-family:var(--sans);font-size:14px;font-weight:600;
+    margin:0 0 12px;letter-spacing:-.005em}
+  .panel .body ul{margin:0;padding:0 0 0 16px}
+  .panel .body li{margin-bottom:6px}
+  .panel .caption{padding:20px 22px;border-top:1px solid var(--line);background:var(--panel);
+    display:flex;flex-direction:column;gap:6px}
+  .panel .caption b{color:var(--ink);font-family:var(--sans);font-size:15px}
+  .panel .caption span{color:var(--muted);font-size:13px;line-height:1.5}
 
-  .sub {
-    color: var(--text-dim);
-    font-size: 20px;
-    line-height: 1.5;
-    margin: 0 0 32px;
-  }
+  /* --- compounding timeline --- */
+  section.compound{padding:120px 0;background:var(--bg)}
+  .timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px;
+    position:relative}
+  @media (max-width:900px){.timeline{grid-template-columns:1fr}}
+  .step{padding:32px 28px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;position:relative}
+  .step .day{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:16px}
+  .step h3{font-family:var(--serif);font-size:28px;font-weight:400;letter-spacing:-.01em;
+    margin:0 0 12px}
+  .step p{color:var(--muted);font-size:15px;line-height:1.6;margin:0}
+  .step .marker{width:12px;height:12px;border-radius:50%;background:var(--gold);
+    position:absolute;top:32px;right:28px;box-shadow:0 0 0 4px rgba(232,181,99,.15)}
 
-  p { margin: 0 0 16px; color: var(--text-dim); }
-  p.lede { color: var(--text); }
+  /* --- what you get --- */
+  section.get{padding:120px 0;background:linear-gradient(180deg,var(--bg),var(--panel) 100%)}
+  .get-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:56px}
+  @media (max-width:900px){.get-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:520px){.get-grid{grid-template-columns:1fr}}
+  .item{padding:26px 22px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px}
+  .item svg{width:32px;height:32px;color:var(--gold);margin-bottom:16px;display:block}
+  .item h4{font-family:var(--sans);font-size:15px;font-weight:600;margin:0 0 8px;letter-spacing:-.005em}
+  .item p{color:var(--muted);font-size:13px;line-height:1.55;margin:0}
 
-  a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--text-mute); }
-  a:hover { text-decoration-color: var(--text); }
+  /* --- how install --- */
+  section.install{padding:120px 0;background:var(--bg)}
+  .steps-2col{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;margin-top:48px}
+  @media (max-width:900px){.steps-2col{grid-template-columns:1fr;gap:32px}}
+  .steps-list{list-style:none;padding:0;margin:0}
+  .steps-list li{display:flex;gap:18px;margin-bottom:26px;align-items:flex-start}
+  .steps-list li::before{content:counter(step,decimal-leading-zero);counter-increment:step;
+    font-family:var(--mono);font-size:13px;color:var(--gold);padding-top:2px;min-width:32px}
+  .steps-list{counter-reset:step}
+  .steps-list b{display:block;font-family:var(--sans);font-size:16px;font-weight:600;margin-bottom:4px}
+  .steps-list span{color:var(--muted);font-size:14px;line-height:1.55}
+  .terminal{background:#0a0a0e;border:1px solid var(--line);border-radius:10px;padding:20px 24px;
+    font-family:var(--mono);font-size:12.5px;line-height:1.85;color:var(--muted);overflow-x:auto}
+  .terminal .p{color:var(--gold)}
+  .terminal .c{color:var(--ink)}
+  .terminal .k{color:var(--iris)}
+  .terminal .g{color:var(--emerald)}
 
-  .cta {
-    display: inline-block;
-    background: var(--accent);
-    color: var(--accent-fg);
-    padding: 16px 28px;
-    border-radius: 6px;
-    font-weight: 600;
-    text-decoration: none;
-    font-size: 17px;
-    margin-top: 8px;
-    transition: opacity 0.15s;
-  }
-  .cta:hover { opacity: 0.88; text-decoration: none; }
-  .cta-note {
-    display: block;
-    margin-top: 12px;
-    color: var(--text-mute);
-    font-size: 14px;
-  }
+  /* --- pricing card --- */
+  section.pricing{padding:120px 0;background:var(--panel)}
+  .price-card{background:var(--panel-2);border:1px solid var(--gold);border-radius:16px;
+    padding:56px 48px;max-width:640px;margin:56px auto 0;position:relative;overflow:hidden}
+  .price-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .price-card .tier{font-family:var(--mono);font-size:11px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+  .price-card h2{font-family:var(--serif);font-size:56px;font-weight:400;margin:0 0 8px;
+    letter-spacing:-.02em;line-height:1}
+  .price-card h2 small{font-family:var(--sans);font-size:18px;color:var(--muted);font-weight:400;
+    margin-left:10px}
+  .price-card .row{display:flex;gap:12px;margin:24px 0}
+  .price-card .row div{flex:1;padding:14px 18px;background:var(--panel);border-radius:8px;
+    text-align:center}
+  .price-card .row div b{display:block;font-family:var(--mono);font-size:20px;color:var(--gold);margin-bottom:4px}
+  .price-card .row div span{font-size:12px;color:var(--muted);letter-spacing:.02em}
+  .price-card ul{list-style:none;padding:0;margin:28px 0}
+  .price-card li{padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);
+    font-size:14px;display:flex;gap:12px;align-items:flex-start}
+  .price-card li::before{content:"◈";color:var(--gold);flex-shrink:0}
+  .price-card li:last-child{border-bottom:none}
+  .price-card .btn{margin-top:24px;width:100%;justify-content:center;padding:18px}
 
-  .offer-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px 24px;
-    margin: 28px 0 32px;
-    font-size: 16px;
-    color: var(--text-dim);
-  }
-  .offer-box strong { color: var(--text); }
+  /* --- trust strip --- */
+  section.trust{padding:80px 0;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+  @media (max-width:800px){.trust-grid{grid-template-columns:1fr;gap:32px}}
+  .trust-item{display:flex;gap:16px;align-items:flex-start}
+  .trust-item svg{width:24px;height:24px;color:var(--gold);flex-shrink:0;margin-top:2px}
+  .trust-item b{display:block;font-family:var(--sans);font-size:15px;font-weight:600;margin-bottom:6px}
+  .trust-item p{color:var(--muted);font-size:13px;line-height:1.55;margin:0}
 
-  ul.plain {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  ul.plain li {
-    padding: 20px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  ul.plain li:last-child { border-bottom: none; }
-  ul.plain .label {
-    color: var(--text-mute);
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-    font-size: 13px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    display: block;
-    margin-bottom: 4px;
-  }
-  ul.plain .desc { color: var(--text-dim); font-size: 16px; }
-  ul.plain .desc strong { color: var(--text); font-weight: 600; }
+  /* --- FAQ --- */
+  section.faq{padding:120px 0;background:var(--panel)}
+  details{border-bottom:1px solid var(--line);padding:24px 0}
+  details summary{cursor:pointer;font-family:var(--serif);font-size:22px;font-weight:400;
+    display:flex;justify-content:space-between;align-items:center;letter-spacing:-.005em;
+    list-style:none;padding-right:16px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";color:var(--gold);font-size:24px;font-weight:300;
+    transition:transform .3s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{color:var(--muted);font-size:15px;line-height:1.7;margin:16px 0 0;max-width:66ch}
+  details p code{background:var(--panel-2);padding:2px 6px;border-radius:4px;font-family:var(--mono);
+    font-size:13px;color:var(--gold)}
 
-  .steps { counter-reset: step; }
-  .step {
-    display: flex;
-    gap: 20px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .step:last-child { border-bottom: none; }
-  .step-num {
-    color: var(--text-mute);
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-    font-size: 14px;
-    min-width: 24px;
-  }
-  .step-body h3 { margin-bottom: 4px; }
-  .step-body p { margin: 0; font-size: 15px; }
-  code {
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-    background: var(--surface-2);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 14px;
-    color: var(--text);
-  }
+  /* --- final --- */
+  section.close{padding:140px 0;text-align:center}
+  .close h2{font-family:var(--serif);font-size:clamp(40px,5vw,72px);font-weight:400;
+    letter-spacing:-.02em;margin:0 0 24px;line-height:1.08;max-width:18ch;margin-inline:auto}
+  .close h2 em{color:var(--gold);font-style:italic}
+  .close p{color:var(--muted);font-size:17px;max-width:52ch;margin:0 auto 40px;line-height:1.6}
 
-  .price {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 32px;
-  }
-  .price .amount {
-    font-size: 32px;
-    font-weight: 600;
-    color: var(--text);
-    margin: 0 0 4px;
-    letter-spacing: -0.01em;
-  }
-  .price .amount span { font-size: 18px; color: var(--text-dim); font-weight: 400; }
-  .price .seats {
-    color: var(--warn);
-    font-size: 14px;
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-    margin-bottom: 20px;
-    letter-spacing: 0.03em;
-  }
-  .price ul { padding-left: 20px; margin: 0 0 24px; color: var(--text-dim); }
-  .price li { margin-bottom: 8px; }
-
-  .two-col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-  }
-  .two-col h3 { color: var(--text); margin-bottom: 12px; }
-  .two-col ul { padding-left: 20px; margin: 0; color: var(--text-dim); }
-  .two-col li { margin-bottom: 10px; }
-  @media (max-width: 640px) {
-    .two-col { grid-template-columns: 1fr; gap: 32px; }
-    h1 { font-size: 34px; }
-    .sub { font-size: 18px; }
-    section { padding: 56px 0; }
-  }
-
-  .faq details {
-    border-bottom: 1px solid var(--border);
-    padding: 18px 0;
-  }
-  .faq details:last-child { border-bottom: none; }
-  .faq summary {
-    cursor: pointer;
-    color: var(--text);
-    font-weight: 500;
-    font-size: 17px;
-    list-style: none;
-    padding-right: 24px;
-    position: relative;
-  }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after {
-    content: "+";
-    position: absolute;
-    right: 0;
-    top: 0;
-    color: var(--text-mute);
-    font-size: 20px;
-    line-height: 1;
-  }
-  .faq details[open] summary::after { content: "–"; }
-  .faq details p {
-    margin-top: 12px;
-    color: var(--text-dim);
-    font-size: 16px;
-  }
-
-  footer {
-    padding: 40px 0 60px;
-    text-align: center;
-    color: var(--text-mute);
-    font-size: 14px;
-  }
-  footer a { color: var(--text-dim); }
+  /* --- footer --- */
+  footer{padding:48px 0;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px}
+  footer a{color:var(--muted);transition:color .2s}
+  footer a:hover{color:var(--gold)}
+  footer .sig{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--muted)}
 </style>
 </head>
 <body>
 
-<header>
+<nav class="top">
   <div class="wrap">
-    <span class="brand">cos-agent-os</span>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="16" cy="16" r="5" fill="#e8b563"/>
+      </svg>
+      CoS <em>— for founder-mode</em>
+    </div>
+    <a class="apply" href="mailto:aisha.mhalane@gmail.com?subject=CoS%20founding%20seat%20-%20application&body=Founder%20name%3A%0AAgency%20name%3A%0AAnnual%20revenue%3A%0AWhat%20part%20of%20your%20week%20do%20you%20want%20back%3F%0A%0A">Apply for a seat →</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <svg class="graph-decor" viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg">
+      <line x1="260" y1="260" x2="120" y2="180"/>
+      <line x1="260" y1="260" x2="400" y2="140"/>
+      <line x1="260" y1="260" x2="380" y2="360"/>
+      <line x1="260" y1="260" x2="140" y2="380"/>
+      <line x1="260" y1="260" x2="230" y2="90"/>
+      <line x1="260" y1="260" x2="440" y2="260"/>
+      <line x1="120" y1="180" x2="80" y2="70"/>
+      <line x1="120" y1="180" x2="60" y2="270"/>
+      <line x1="400" y1="140" x2="460" y2="60"/>
+      <line x1="400" y1="140" x2="490" y2="200"/>
+      <line x1="380" y1="360" x2="470" y2="440"/>
+      <line x1="140" y1="380" x2="70" y2="460"/>
+      <line x1="230" y1="90" x2="300" y2="30"/>
+      <circle class="node" cx="120" cy="180" r="9"/>
+      <circle class="node" cx="400" cy="140" r="9"/>
+      <circle class="node" cx="380" cy="360" r="9"/>
+      <circle class="node" cx="140" cy="380" r="9"/>
+      <circle class="node" cx="230" cy="90" r="9"/>
+      <circle class="node" cx="440" cy="260" r="9"/>
+      <circle class="node" cx="80" cy="70" r="6" style="animation:twinkle 3s ease-in-out infinite"/>
+      <circle class="node" cx="60" cy="270" r="6" style="animation:twinkle 3s ease-in-out infinite .5s"/>
+      <circle class="node" cx="460" cy="60" r="6" style="animation:twinkle 3s ease-in-out infinite 1s"/>
+      <circle class="node" cx="490" cy="200" r="6" style="animation:twinkle 3s ease-in-out infinite 1.5s"/>
+      <circle class="node" cx="470" cy="440" r="6" style="animation:twinkle 3s ease-in-out infinite 2s"/>
+      <circle class="node" cx="70" cy="460" r="6" style="animation:twinkle 3s ease-in-out infinite 2.5s"/>
+      <circle class="node" cx="300" cy="30" r="6" style="animation:twinkle 3s ease-in-out infinite .8s"/>
+      <circle class="core" cx="260" cy="260" r="16"/>
+    </svg>
+
+    <div class="kicker">Founding Member Access</div>
+    <h1 class="head">Your operating system for <em>founder-mode</em>.</h1>
+    <p class="lede">A background staff of local agents that runs your digital work — inbox, calendar, research, silent-failure detection — <strong>and compounds a personal knowledge base that gets sharper every day</strong>. Runs on your machine. Yours forever. Nothing gets rented back to you.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="mailto:aisha.mhalane@gmail.com?subject=CoS%20founding%20seat%20-%20application&body=Founder%20name%3A%0AAgency%20name%3A%0AAnnual%20revenue%3A%0AWhat%20part%20of%20your%20week%20do%20you%20want%20back%3F%0A%0A">Apply for a founding seat
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn ghost" href="#showcase">Watch it run
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><b>10,488</b><span>Concepts compounded on my own vault</span></div>
+      <div class="stat"><b>46</b><span>Scheduled agents running locally</span></div>
+      <div class="stat"><b>5</b><span>Founding-member seats — that's it</span></div>
+    </div>
   </div>
 </header>
 
-<section>
+<section class="showcase" id="showcase">
   <div class="wrap">
-    <h1>An operating system for founder-mode. Local. Yours forever.</h1>
-    <p class="sub">A background staff of agents that runs your digital exhaust — inbox, calendar, projects, research, silent-failure detection — so you can go back to trading, building, or thinking. It runs on your machine. Nothing gets rented back to you.</p>
-    <div class="offer-box">
-      <strong>$5,000 install + $500/mo.</strong> First 5 founding-member seats. 30-day guarantee — refund and you keep the stack. Invite-only.
-    </div>
-    <a class="cta" href="https://x.com/Aisha_7alane">DM me "CoS" on X →</a>
-    <span class="cta-note">Founding members are onboarded by me, personally.</span>
-  </div>
-</section>
+    <h2 class="section-title">This is what it produces, every morning, before you wake up.</h2>
+    <p class="section-sub">Not a demo. Actual output from my own vault this week. Three of the agents; there are ten more.</p>
 
-<section>
-  <div class="wrap">
-    <h2>What CoS actually is</h2>
-    <p class="lede">I run 20+ projects in parallel — Quantum Capital, HoldCo, Elikya, Tuma, Guinea industrialization, a DePIN, iBee, more. I built CoS because I refused to keep being the operating system for my own life. It runs my digital background so I can trade markets and build a quant fund.</p>
-    <p>It is not a SaaS. There is no dashboard I own. There is no dashboard I can shut off. You clone a repository, run one script, and the agents wake up on your machine. Your Obsidian vault, your git history, your local disk. That's it. Bring your own Claude Code CLI and Anthropic subscription — CoS never proxies your AI or sees your tokens.</p>
-    <p>The system compounds. Every podcast it digests, every email it triages, every project note it routes strengthens a concept graph on disk. Month three does more with less prompting than week one. Rented tools cannot do this — because the moment you cancel, the memory is theirs.</p>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>What gets installed</h2>
-    <ul class="plain">
-      <li>
-        <span class="label">01 · morning brief</span>
-        <span class="desc"><strong>A daily intelligence brief lands before you wake up.</strong> Priorities, email triage, project status, what shipped, what stalled. Written overnight by an agent that has read your vault.</span>
-      </li>
-      <li>
-        <span class="label">02 · watchdog board</span>
-        <span class="desc"><strong>Silent-fail detection across every agent and pipeline.</strong> I caught a 39-day-old broken trading pipeline this way. Nothing shouts louder than an agent that has quietly stopped working.</span>
-      </li>
-      <li>
-        <span class="label">03 · gbrain podcast digest</span>
-        <span class="desc"><strong>A concept graph that compounds every day.</strong> The digest strengthens or creates concepts, then routes leverage lines directly into the right project inbox. Your reading turns into moves.</span>
-      </li>
-      <li>
-        <span class="label">04 · email triage</span>
-        <span class="desc"><strong>Inbox pre-processed before you open it.</strong> Sorted, summarized, drafted where obvious. You approve. You never live inside Gmail again.</span>
-      </li>
-      <li>
-        <span class="label">05 · learned iMessage router</span>
-        <span class="desc"><strong>Interactive iMessage classifier that learns from your answers.</strong> Every time you correct it, it gets sharper. Within weeks it knows the difference between "this needs me" and "this can wait."</span>
-      </li>
-    </ul>
-    <p style="margin-top: 24px; font-size: 15px; color: var(--text-mute);">Plus 10–15 scheduled agents running via local cron. All configurable. All yours.</p>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>How you install it</h2>
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">01</div>
-        <div class="step-body">
-          <h3>Clone the repo</h3>
-          <p><code>git clone github.com/aishamh/cos-agent-os</code> into a folder you own.</p>
+    <div class="panel-grid">
+      <div class="panel">
+        <div class="bar"><span></span><span></span><span></span><em>daily-brief · 06:53</em></div>
+        <div class="body">
+          <h4>Today's Focus</h4>
+          <ol style="padding-left:18px;margin:0">
+            <li><b>CoParent web deploy</b> — <span class="y">📅 today</span>. Only hard external deadline. 2-min fix.</li>
+            <li><b>Card cascade</b> — 3 vendors failed 24h. Replace card. Yours to do.</li>
+            <li><b>File verdicts</b> — 18 adjudications sit uncommitted.</li>
+          </ol>
+          <div style="margin-top:16px;color:var(--dim)">→ Overdue · Due today · This week · Pipeline · Inbox · Podcasts</div>
         </div>
+        <div class="caption"><b>The morning brief</b><span>Overnight scan of every domain. Real priorities. Not summaries — decisions.</span></div>
       </div>
-      <div class="step">
-        <div class="step-num">02</div>
-        <div class="step-body">
-          <h3>Run the installer</h3>
-          <p><code>./install.sh</code> — wires up cron, keys, connectors, your vault path. Takes about 20 minutes on a call with me.</p>
+
+      <div class="panel">
+        <div class="bar"><span></span><span></span><span></span><em>agent-health · 13:00</em></div>
+        <div class="body">
+          <h4>Agent Health — 2026-07-30 13:00</h4>
+          <div><b>Verdict:</b> <span class="r">🔴 0</span> · <span class="g">✅ 8</span> · <span class="y">⚪ 0</span> · <span class="m">⏭️ 4</span></div>
+          <div style="margin:14px 0 6px" class="g">## OK</div>
+          <div>daily-brief · 25s old</div>
+          <div>email-check · 25s old</div>
+          <div>podcast-digest · 54s old</div>
+          <div>research-monitor · 4m old</div>
+          <div>leopold-entry-watch · 33m old</div>
+          <div>rebuild-indexes · 8m old</div>
+          <div>pipeline-check · <span class="g">ok</span></div>
+          <div>inbox-processing · <span class="g">ok</span></div>
         </div>
+        <div class="caption"><b>The silent-fail watchdog</b><span>Every agent verified. Caught a trading pipeline that had self-halted 39 days ago — nothing else had.</span></div>
       </div>
-      <div class="step">
-        <div class="step-num">03</div>
-        <div class="step-body">
-          <h3>Wake up to the first brief</h3>
-          <p>The next morning, the brief is on your machine. From then on, the system runs itself.</p>
+
+      <div class="panel">
+        <div class="bar"><span></span><span></span><span></span><em>podcast-digest · 06:21</em></div>
+        <div class="body">
+          <h4>6 new episodes → concept graph</h4>
+          <div style="margin-top:8px"><b>Bankless / Frambot (Morpho)</b></div>
+          <div>→ new: <span class="y">verification-diffuses-only-when-priced</span></div>
+          <div>→ strengthened: market-prices-what-code-cannot-underwrite</div>
+          <div>→ routed to: iBee (5), Tuma, DePIN, Elikya</div>
+          <div style="margin-top:14px"><b>Afropolitan / Tonye Cole</b></div>
+          <div>→ new: <span class="y">private-success-cannot-outrun-state-failure</span></div>
+          <div>→ routed to: industrializing-guinea, pitch-camara</div>
+          <div style="margin-top:14px;color:var(--dim)">10,488 concepts total · 6 new · 3 strengthened · 11 backlinks · 8 project inboxes updated</div>
         </div>
+        <div class="caption"><b>The gbrain</b><span>Every new source read against your existing knowledge. Strengthens what exists. Creates only what's genuinely new.</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section>
+<section class="compound">
   <div class="wrap">
-    <h2>Why local matters</h2>
-    <p>You already sell leverage for a living. You know the moment a system depends on someone else's dashboard, someone else's pricing page, someone else's roadmap — you don't own the leverage. You're renting it. And every renewal is a chance for them to take it back.</p>
-    <p>CoS installs onto your hardware. Your data stays on your disk. Your concept graph, your project logs, your email history, your learned routing — all on your machine. If I disappear tomorrow, your system keeps running. That's the deal. Anything less than that is a subscription trap in a nicer suit.</p>
+    <h2 class="section-title">Every AI note tool starts from zero.<br>This one <em style="font-style:italic;color:var(--gold);font-family:var(--serif)">compounds</em>.</h2>
+    <p class="section-sub">Nothing else in this category holds the vault between sessions. The whole product is what happens when it does.</p>
+
+    <div class="timeline">
+      <div class="step">
+        <div class="marker"></div>
+        <div class="day">Day 1</div>
+        <h3>You're building.</h3>
+        <p>Empty vault. Every new podcast episode, every email, every research clip becomes a new concept file. You watch the graph grow. Everything feels like a first draft.</p>
+      </div>
+      <div class="step">
+        <div class="marker"></div>
+        <div class="day">Day 30</div>
+        <h3>You're connecting.</h3>
+        <p>New inputs start hitting existing concepts. The gbrain strengthens instead of duplicating. Your project files begin routing new leverage lines automatically. Morning briefs cite yesterday's work.</p>
+      </div>
+      <div class="step">
+        <div class="marker"></div>
+        <div class="day">Day 90</div>
+        <h3>You're compounding.</h3>
+        <p>Ninety-percent of inputs strengthen what already exists. You stop taking notes — the system does. Every decision has a backlink. Every retreat you cite is one search away. This is what nobody else's tool does.</p>
+      </div>
+    </div>
   </div>
 </section>
 
-<section>
+<section class="get">
   <div class="wrap">
-    <h2>Founding-member pricing</h2>
-    <div class="price">
-      <p class="amount">$5,000 <span>install</span></p>
-      <p class="amount">$500 <span>/ month</span></p>
-      <p class="seats">5 seats · founding tier · invite-only</p>
+    <h2 class="section-title">Five agents. One clean install.</h2>
+    <p class="section-sub">Not a feature list. This is the whole stack that ships. Every one runs locally on your Mac, every one is scheduled by cron, every one you can inspect and modify.</p>
+    <div class="get-grid">
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+        <h4>Morning brief</h4>
+        <p>Overnight scan of tasks, email, projects, pipeline, calendar. Written to a dated file. Includes the day's real top-3 priorities.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M4.9 19.1l14.2-14.2"/></svg>
+        <h4>Agent-health watchdog</h4>
+        <p>Verifies every scheduled agent fired and produced its expected output. Catches silent failures within one cycle.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+        <h4>Podcast digest (gbrain)</h4>
+        <p>Fetches new episodes of shows you follow. Strengthens existing concepts or creates new ones. Routes leverage lines to project files.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v16H4z"/><path d="M4 4l8 8 8-8"/></svg>
+        <h4>Email triage</h4>
+        <p>Reads your inbox at 07:15. Surfaces what needs action. Drops what's noise. Appears in the morning brief.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"/><path d="M12 8v8M8 12h8"/></svg>
+        <h4>Learned iMessage router</h4>
+        <p>Watches your self-channel. Files links to the right project automatically. Every answer you give it becomes a rule for next time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="install">
+  <div class="wrap">
+    <h2 class="section-title">Five minutes.<br>Three commands.</h2>
+    <p class="section-sub">You install this once. It runs every day after. When Anthropic changes their pricing, I don't. When they go down, you still have your vault.</p>
+    <div class="steps-2col">
+      <ol class="steps-list">
+        <li><div><b>Clone the private repo</b><span>Founding-member invite; access granted the day you apply.</span></div></li>
+        <li><div><b>Run ./install.sh</b><span>Idempotent. Reads your config.yaml. Installs cron entries. Renders the SKILL templates. Warms the first daily brief.</span></div></li>
+        <li><div><b>Grant Full Disk Access to python3</b><span>One click in System Settings. Required for cron on macOS Sequoia.</span></div></li>
+        <li><div><b>Next morning at 06:53</b><span>Your first brief lands. You open it at 07:20. Your day is already prioritized.</span></div></li>
+      </ol>
+      <div class="terminal">
+<span class="p">$</span> <span class="c">git clone git@github.com:aishamh/cos-agent-os</span>
+<span class="p">$</span> <span class="c">cd cos-agent-os</span>
+<span class="p">$</span> <span class="c">./install.sh</span>
+<span class="k">→</span> config.yaml written. Edit it, re-run.
+
+<span class="p">$</span> <span class="c">vim config.yaml</span>   <span class="g"># set your vault path</span>
+<span class="p">$</span> <span class="c">./install.sh</span>
+<span class="k">→</span> vault:      /Users/you/Documents/cos-vault
+<span class="k">→</span> skills:     4 rendered
+<span class="k">→</span> cron:       6 managed entries installed
+<span class="k">→</span> warmup:     kicking off first daily-brief now…
+<span class="g">✓</span> install complete. First brief at 06:53 tomorrow.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing">
+  <div class="wrap">
+    <h2 class="section-title">Founding member.<br>Five seats. That's it.</h2>
+    <p class="section-sub">Onboarded personally by me. Lifetime rate lock. Free upgrade when the hosted tier ships.</p>
+
+    <div class="price-card">
+      <div class="tier">Founding Member · 5 seats total</div>
+      <h2>$5,000<small>install</small></h2>
+      <div class="row">
+        <div><b>+$500</b><span>per month · lifetime lock</span></div>
+        <div><b>30 days</b><span>full refund · keep the stack</span></div>
+        <div><b>Free</b><span>upgrade to hosted tier</span></div>
+      </div>
       <ul>
-        <li>Personal onboarding call with me. I install it with you.</li>
-        <li>Direct line for support and requests. Not a ticketing queue.</li>
-        <li>Lifetime lock on founding rate — never goes up.</li>
+        <li>All 5 agents installed, configured, and running on your machine within 48 hours of your application.</li>
+        <li>Personal onboarding call with me. Your first month of tweaks handled 1:1.</li>
+        <li>Direct line for support — not a ticketing queue.</li>
         <li>Free lifetime upgrade to the hosted web tier when it ships.</li>
-        <li>30-day guarantee. If it doesn't compound, I refund you and you keep the stack.</li>
+        <li>30-day guarantee: if it doesn't save you 10 hours a week, I refund and you keep the stack.</li>
       </ul>
-      <a class="cta" href="https://x.com/Aisha_7alane">DM me "CoS" on X →</a>
+      <a class="btn primary" href="mailto:aisha.mhalane@gmail.com?subject=CoS%20founding%20seat%20-%20application&body=Founder%20name%3A%0AAgency%20name%3A%0AAnnual%20revenue%3A%0AWhat%20part%20of%20your%20week%20do%20you%20want%20back%3F%0A%0A">Apply for a founding seat →</a>
     </div>
   </div>
 </section>
 
-<section>
+<section class="trust">
   <div class="wrap">
-    <h2>Who this is for</h2>
-    <div class="two-col">
-      <div>
-        <h3>Yes — if you are</h3>
-        <ul>
-          <li>An agency owner at $1–3M ARR still touching every deliverable</li>
-          <li>Ready to stop trading time for revenue and start compounding your own alpha</li>
-          <li>Comfortable in a terminal, or willing to sit through one onboarding call</li>
-          <li>Convinced that data ownership is not optional anymore</li>
-        </ul>
+    <div class="trust-grid">
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6l9-4z"/></svg>
+        <div><b>Local by design</b><p>Your vault lives on your machine. Your data never touches my servers or a third-party API. You bring your own Claude subscription.</p></div>
       </div>
-      <div>
-        <h3>No — if you</h3>
-        <ul>
-          <li>Want a hosted dashboard with a login page</li>
-          <li>Are looking for a Zapier replacement</li>
-          <li>Won't sit with your agents long enough for them to learn you</li>
-          <li>Don't already know why "local" is a feature, not a downgrade</li>
-        </ul>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12v-2a4 4 0 0 0-8 0v2M6 12h12v9H6z"/></svg>
+        <div><b>Yours forever</b><p>Not a subscription for the software — pay once, keep it. The retainer is for updates and support. Delete the folder and CoS is gone.</p></div>
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <div><b>Compounds over time</b><p>Day 1 is builder mode. Day 30 is connector mode. Day 90 is compounder mode. Only tool in this category that holds your knowledge between sessions.</p></div>
       </div>
     </div>
   </div>
@@ -393,46 +480,49 @@
 
 <section class="faq">
   <div class="wrap">
-    <h2>Questions</h2>
-    <details>
-      <summary>Do I bring my own Claude subscription?</summary>
-      <p>Yes. CoS runs on your Claude Code CLI and your Anthropic subscription. I never see your tokens and I never proxy your AI. Your prompts and your outputs never leave your machine except to hit Anthropic directly, exactly as they would if you used Claude yourself.</p>
-    </details>
-    <details>
-      <summary>Windows?</summary>
-      <p>WSL2 for now. Native Windows is on the roadmap but not shipping in the founding cohort. Everything works on macOS and Linux out of the box.</p>
-    </details>
-    <details>
-      <summary>What about mobile?</summary>
-      <p>A hosted web tier is coming — but founding members get lifetime free access to it. Buy the local version now, use it forever, get the mobile layer thrown in when it ships. That's the deal for the first five.</p>
-    </details>
-    <details>
-      <summary>Where does my data live?</summary>
-      <p>On your machine. Your Obsidian vault, your git repo, your local disk. Nothing is uploaded to me. Nothing is uploaded to a CoS server, because there is no CoS server.</p>
-    </details>
-    <details>
-      <summary>What if it doesn't work for me?</summary>
-      <p>30-day refund, no questions. You keep the stack — I'm not going to make you delete a repo you cloned. If it wasn't for you, it wasn't for you.</p>
-    </details>
-    <details>
-      <summary>How much of my time does onboarding take?</summary>
-      <p>About 90 minutes on a call with me. After that, the system runs on cron and you check the morning brief with your coffee. Most founding members touch it 10 minutes a day.</p>
-    </details>
+    <h2 class="section-title">Straight answers.</h2>
+    <div style="max-width:800px">
+      <details>
+        <summary>Do I need to know how to code?</summary>
+        <p>You need to be comfortable running <code>git clone</code> and editing a YAML file. If you've ever used the Terminal, you can install CoS. If you haven't, I do the install with you on the onboarding call.</p>
+      </details>
+      <details>
+        <summary>What if I don't have a Claude subscription?</summary>
+        <p>Get one at <code>claude.ai</code> — the Pro or Max tier depending on your usage. CoS calls it locally through your <code>claude</code> CLI. I never proxy your AI. Every prompt goes from your machine to Anthropic and back. Zero middlemen.</p>
+      </details>
+      <details>
+        <summary>Does it work on Windows?</summary>
+        <p>Windows via WSL2 works. Native Windows is on the roadmap after the hosted tier ships. Founding-member tier gets first access to that too.</p>
+      </details>
+      <details>
+        <summary>What if it breaks?</summary>
+        <p>The watchdog catches silent failures within one cycle and surfaces them in your next morning brief. For anything the watchdog misses: direct line to me, not a ticketing queue. Founding members are five people. You'll never be one of a thousand.</p>
+      </details>
+      <details>
+        <summary>Why $5K install if it's local software?</summary>
+        <p>The install includes a personal onboarding call, your first month of configuration tweaks handled 1:1, and lifetime lock on the founding-member rate. The install fee is what buys me the time to actually deliver the outcome — <code>10 hours a week back in 30 days</code> — instead of leaving you to figure it out alone.</p>
+      </details>
+      <details>
+        <summary>What happens if I want to cancel?</summary>
+        <p>Stop paying the $500/mo retainer and CoS keeps running. You lose access to updates and support, but the software you installed is still yours. Delete the folder any time. Nothing to unsubscribe from, nothing to migrate off of.</p>
+      </details>
+    </div>
   </div>
 </section>
 
-<section>
+<section class="close">
   <div class="wrap">
-    <h2>Five seats. Then it closes.</h2>
-    <p>If this is the system you've been trying to hire someone to build for you, I already built it. Come use it.</p>
-    <a class="cta" href="https://x.com/Aisha_7alane">DM me "CoS" on X →</a>
-    <span class="cta-note">— Aisha</span>
+    <h2>Five seats. <em>Then it closes.</em></h2>
+    <p>If this is the system you've been trying to hire someone to build for you — I already built it. Come use it.</p>
+    <a class="btn primary" href="mailto:aisha.mhalane@gmail.com?subject=CoS%20founding%20seat%20-%20application&body=Founder%20name%3A%0AAgency%20name%3A%0AAnnual%20revenue%3A%0AWhat%20part%20of%20your%20week%20do%20you%20want%20back%3F%0A%0A" style="padding:20px 40px;font-size:16px">Apply for a founding seat →</a>
+    <p class="sig" style="margin-top:32px;font-family:var(--serif);font-style:italic;color:var(--muted)">— Aisha</p>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    Built by <a href="https://x.com/Aisha_7alane">Aisha Halane</a> · local-first, always
+    <div>© 2026 CoS. Local software, sold with a promise.</div>
+    <div><a href="mailto:aisha.mhalane@gmail.com">aisha.mhalane@gmail.com</a></div>
   </div>
 </footer>
 
